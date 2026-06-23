@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}商品审核{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4><i class="bi bi-box-seam"></i> 商品审核</h4>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-secondary">← 返回后台</a>
+</div>
+
+<!-- 状态筛选 -->
+<div class="mb-3">
+    {% set tabs = [('pending','待审核','danger'),('high_risk','高风险','warning'),('approved','已通过','success'),('rejected','已驳回','secondary'),('all','全部','dark')] %}
+    {% for val, label, color in tabs %}
+    <a href="?status={{ val }}" class="btn btn-sm {{ 'btn-'+color if status_filter == val else 'btn-outline-'+color }} me-1 mb-1">{{ label }}</a>
+    {% endfor %}
+</div>
+
+{% if products %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th style="width:60px">图片</th>
+                <th>标题</th>
+                <th>卖家</th>
+                <th>分类</th>
+                <th>价格</th>
+                <th>状态</th>
+                <th style="width:280px">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for p in products %}
+        <tr>
+            <td>
+                {% set img = p.images.first() %}
+                {% if img %}<img src="{{ img.url }}" width="50" height="50" style="object-fit:cover;border-radius:4px;">{% endif %}
+            </td>
+            <td>
+                <a href="{{ url_for('product.detail', product_id=p.id) }}" target="_blank" class="text-decoration-none">{{ p.title[:30] }}{% if p.title|length > 30 %}...{% endif %}</a>
+                <br><small class="text-muted">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+            </td>
+            <td><small>{{ p.seller.student_id }}</small></td>
+            <td>{{ p.category.icon if p.category else '' }} {{ p.category.name if p.category else 'N/A' }}</td>
+            <td class="text-danger fw-bold">¥{{ p.price }}</td>
+            <td>
+                {% set colors = {'pending':'bg-secondary','high_risk':'bg-warning text-dark','approved':'bg-success','rejected':'bg-danger'} %}
+                {% set labels = {'pending':'待审核','high_risk':'高风险','approved':'已通过','rejected':'已驳回'} %}
+                <span class="badge {{ colors.get(p.status, 'bg-secondary') }}">{{ labels.get(p.status, p.status) }}</span>
+            </td>
+            <td>
+                {% if p.status in ('pending', 'high_risk') %}
+                <!-- 通过按钮 -->
+                <form method="POST" action="{{ url_for('admin.approve_product', product_id=p.id) }}" style="display:inline;">
+                    <input type="hidden" name="from" value="{{ status_filter }}">
+                    <button class="btn btn-success btn-sm" onclick="return confirm('确认通过？')">
+                        <i class="bi bi-check-lg"></i> 通过
+                    </button>
+                </form>
+                <!-- 驳回按钮（带原因输入） -->
+                <button class="btn btn-danger btn-sm" onclick="showReject({{ p.id }})">
+                    <i class="bi bi-x-lg"></i> 驳回
+                </button>
+                <div id="reject-form-{{ p.id }}" style="display:none;margin-top:4px;">
+                    <form method="POST" action="{{ url_for('admin.reject_product', product_id=p.id) }}" class="input-group input-group-sm">
+                        <input type="hidden" name="from" value="{{ status_filter }}">
+                        <input type="text" class="form-control" name="reason" placeholder="驳回原因" required>
+                        <button class="btn btn-outline-danger">确认驳回</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="hideReject({{ p.id }})">取消</button>
+                    </form>
+                </div>
+                {% elif p.status == 'approved' %}
+                <!-- 强制下架 -->
+                <button class="btn btn-outline-danger btn-sm" onclick="showForceOffline({{ p.id }})">
+                    <i class="bi bi-arrow-down-circle"></i> 强制下架
+                </button>
+                <div id="force-offline-{{ p.id }}" style="display:none;margin-top:4px;">
+                    <form method="POST" action="{{ url_for('admin.force_offline', product_id=p.id) }}" class="input-group input-group-sm">
+                        <input type="text" class="form-control" name="reason" placeholder="下架原因">
+                        <button class="btn btn-outline-danger">确认</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="hideForceOffline({{ p.id }})">取消</button>
+                    </form>
+                </div>
+                {% else %}
+                <small class="text-muted">{{ p.reject_reason or '—' }}</small>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-inbox display-3"></i>
+    <p>暂无数据</p>
+</div>
+{% endif %}
+
+<script>
+function showReject(id) { document.getElementById('reject-form-' + id).style.display = ''; }
+function hideReject(id) { document.getElementById('reject-form-' + id).style.display = 'none'; }
+function showForceOffline(id) { document.getElementById('force-offline-' + id).style.display = ''; }
+function hideForceOffline(id) { document.getElementById('force-offline-' + id).style.display = 'none'; }
+</script>
+{% endblock %}

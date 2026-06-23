@@ -1,0 +1,398 @@
+/* ═══════════════════════════════════════════════════════════
+   河北民族师范学院 · 二手交易平台
+   Design: Spring Campus — 清新校园风
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── CSS Variables ── */
+:root {
+  --c-mint: #06B6A4;
+  --c-mint-light: #D2F5EE;
+  --c-mint-dark: #0D9488;
+  --c-coral: #FF6B6B;
+  --c-coral-light: #FFE5E5;
+  --c-bg: #F8FAF8;
+  --c-surface: #FFFFFF;
+  --c-text: #2D3436;
+  --c-text-soft: #6B7280;
+  --c-border: #E8ECEA;
+  --c-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --c-shadow-lg: 0 8px 30px rgba(0,0,0,0.08);
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --font-display: 'Georgia', 'Noto Serif SC', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-number: 'Nunito', -apple-system, sans-serif;
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── 全局数字圆润字体 ── */
+.price, .stat-value, .badge, .page-link,
+input[type=number], .pagination .page-link,
+.btn, code, .fs-3, .fs-2, .fs-1,
+small.text-muted, .text-danger.fw-bold {
+  font-family: var(--font-number);
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Reset & Base ── */
+* { box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--c-bg);
+  color: var(--c-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--c-mint-dark); text-decoration: none; transition: var(--transition); }
+a:hover { color: var(--c-mint); }
+
+main { flex: 1; }
+
+/* ── Navbar — Warm Glass ── */
+.navbar {
+  background: linear-gradient(135deg, var(--c-mint-dark) 0%, var(--c-mint) 100%) !important;
+  padding: 0.5rem 0;
+  box-shadow: 0 2px 20px rgba(6, 182, 164, 0.25);
+}
+.navbar-brand {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.navbar .nav-link {
+  color: rgba(255,255,255,0.9) !important;
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.75rem !important;
+  border-radius: 8px;
+  transition: all var(--transition);
+}
+.navbar .nav-link:hover {
+  background: rgba(255,255,255,0.18);
+  color: #fff !important;
+}
+.navbar .dropdown-menu {
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 0.5rem;
+  margin-top: 0.5rem;
+}
+.navbar .dropdown-item {
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+.navbar .dropdown-item:hover { background: var(--c-mint-light); }
+#unread-badge {
+  font-size: 0.6rem !important;
+  min-width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--c-coral) !important;
+}
+
+/* ── Cards ── */
+.card {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  box-shadow: var(--c-shadow);
+  transition: all var(--transition);
+  overflow: hidden;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--c-shadow-lg);
+}
+.card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--c-border);
+  font-weight: 600;
+  padding: 0.75rem 1.25rem;
+}
+
+/* ── Buttons ── */
+.btn {
+  border-radius: 10px;
+  font-weight: 500;
+  padding: 0.5rem 1.25rem;
+  transition: all var(--transition);
+  border: none;
+}
+.btn-primary { background: var(--c-mint); color: #fff; }
+.btn-primary:hover { background: var(--c-mint-dark); transform: translateY(-1px); }
+.btn-success { background: #10B981; }
+.btn-success:hover { background: #059669; transform: translateY(-1px); }
+.btn-danger { background: var(--c-coral); }
+.btn-danger:hover { background: #E55555; transform: translateY(-1px); }
+.btn-outline-primary { color: var(--c-mint); border: 2px solid var(--c-mint); background: transparent; }
+.btn-outline-primary:hover { background: var(--c-mint); color: #fff; }
+.btn-lg { padding: 0.75rem 2rem; font-size: 1rem; border-radius: 14px; }
+.btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; border-radius: 8px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ── Alerts ── */
+.alert {
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+
+/* ── Forms ── */
+.form-control, .form-select {
+  border: 2px solid var(--c-border);
+  border-radius: 10px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9rem;
+  transition: all var(--transition);
+  background: var(--c-surface);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--c-mint);
+  box-shadow: 0 0 0 3px rgba(6, 182, 164, 0.15);
+  outline: none;
+}
+.form-label {
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--c-text-soft);
+  margin-bottom: 0.3rem;
+}
+
+/* ── Tables ── */
+.table {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--c-surface);
+}
+.table thead { background: #F1F5F4; }
+.table th {
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--c-text-soft);
+  border-bottom: 2px solid var(--c-border);
+}
+.table td { vertical-align: middle; font-size: 0.9rem; }
+
+/* ── Badges ── */
+.badge {
+  font-weight: 500;
+  font-size: 0.75rem;
+  padding: 0.25em 0.65em;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+}
+
+/* ── Pagination ── */
+.pagination .page-link {
+  border: 2px solid var(--c-border);
+  border-radius: 10px;
+  margin: 0 2px;
+  color: var(--c-text);
+  padding: 0.4rem 0.8rem;
+}
+.pagination .active .page-link {
+  background: var(--c-mint);
+  border-color: var(--c-mint);
+  color: #fff;
+}
+
+/* ── Stats Dashboard Cards ── */
+.admin-stat-card {
+  border-left: 4px solid var(--c-mint);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  transition: all var(--transition);
+}
+.admin-stat-card:hover { transform: translateY(-3px); box-shadow: var(--c-shadow-lg); }
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* ── Product Grid ── */
+.product-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.product-card {
+  width: calc(25% - 12px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(6, 182, 164, 0.15);
+}
+.product-card .card-img-top {
+  height: 200px;
+  width: 100%;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+  background: linear-gradient(135deg, #E8F5F0 0%, #D2F5EE 100%);
+}
+.product-card .card-body {
+  padding: 0.5rem 0.6rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.product-card .card-title {
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.product-card .price {
+  font-family: var(--font-number);
+  color: var(--c-coral);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* ── Chat Bubbles ── */
+.msg-bubble-mine {
+  background: linear-gradient(135deg, var(--c-mint) 0%, var(--c-mint-dark) 100%);
+  color: #fff;
+  border-radius: 18px 18px 4px 18px;
+}
+.msg-bubble-other {
+  background: #F1F5F4;
+  border-radius: 18px 18px 18px 4px;
+}
+
+/* ── Image Upload Preview ── */
+.image-upload-preview { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.image-upload-preview .preview-item {
+  width: 80px; height: 80px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid var(--c-border);
+  transition: all var(--transition);
+}
+.image-upload-preview .preview-item:hover {
+  border-color: var(--c-mint);
+  transform: scale(1.05);
+}
+
+/* ── Condition Radio Buttons ── */
+.btn-check + .btn-outline-secondary {
+  border-radius: 10px;
+  border: 2px solid var(--c-border);
+  color: var(--c-text-soft);
+}
+.btn-check:checked + .btn-outline-secondary {
+  background: var(--c-mint-light);
+  border-color: var(--c-mint);
+  color: var(--c-mint-dark);
+}
+
+/* ── Nav Tabs ── */
+.nav-tabs .nav-link {
+  border: none;
+  color: var(--c-text-soft);
+  border-radius: 10px 10px 0 0;
+  padding: 0.5rem 1rem;
+}
+.nav-tabs .nav-link.active {
+  color: var(--c-mint);
+  border-bottom: 3px solid var(--c-mint);
+  font-weight: 600;
+}
+
+/* ── Hero Section (Home) ── */
+.hero-section {
+  background: linear-gradient(135deg, #D2F5EE 0%, #E0F2FE 50%, #FCE7F3 100%);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 2rem;
+  margin-bottom: 2rem;
+}
+.hero-section h1 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--c-mint-dark);
+}
+.hero-section .lead { color: var(--c-text-soft); font-size: 1rem; }
+
+/* ── Section Headers ── */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--c-text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--c-border);
+  margin-left: 0.5rem;
+}
+
+/* ── Footer ── */
+footer {
+  background: #fff !important;
+  border-top: 2px solid var(--c-border);
+  padding: 1.25rem 0;
+  color: var(--c-text-soft);
+  font-size: 0.8rem;
+}
+
+/* ── Utilities ── */
+.text-purple { color: #8B5CF6 !important; }
+.rounded-xl { border-radius: var(--radius); }
+.shadow-card { box-shadow: var(--c-shadow); }
+.bg-mint-light { background: var(--c-mint-light); }
+.bg-coral-light { background: var(--c-coral-light); }
+
+/* ── Animations ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in {
+  animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.card:nth-child(1) { animation-delay: 0.05s; }
+.card:nth-child(2) { animation-delay: 0.1s; }
+.card:nth-child(3) { animation-delay: 0.15s; }
+.card:nth-child(4) { animation-delay: 0.2s; }
+.card:nth-child(5) { animation-delay: 0.25s; }
+.card:nth-child(6) { animation-delay: 0.3s; }
+.card:nth-child(7) { animation-delay: 0.35s; }
+.card:nth-child(8) { animation-delay: 0.4s; }
+
+/* ── Responsive ── */
+@media (max-width: 767px) {
+  .hero-section { padding: 2rem 1rem; border-radius: var(--radius); }
+  .hero-section h1 { font-size: 1.4rem; }
+  .stat-value { font-size: 1.5rem; }
+  .product-card {
+    width: calc(50% - 8px);
+  }
+  .product-card .card-img-top { height: 120px; }
+  .navbar-brand { font-size: 1rem; }
+}

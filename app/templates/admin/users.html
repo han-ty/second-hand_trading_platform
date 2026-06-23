@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}用户管理{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4><i class="bi bi-people"></i> 用户管理</h4>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-secondary">← 返回后台</a>
+</div>
+
+<!-- 搜索 + 筛选 -->
+<div class="row mb-3">
+    <div class="col-md-6">
+        <form method="GET" class="input-group">
+            <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="搜索学号或昵称">
+            <button class="btn btn-primary"><i class="bi bi-search"></i></button>
+            {% if search %}<a href="{{ url_for('admin.users') }}" class="btn btn-secondary">清除</a>{% endif %}
+        </form>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="?status=" class="btn btn-sm {{ 'btn-dark' if status_filter == '' else 'btn-outline-dark' }}">全部</a>
+        <a href="?status=active" class="btn btn-sm {{ 'btn-success' if status_filter == 'active' else 'btn-outline-success' }}">正常</a>
+        <a href="?status=banned" class="btn btn-sm {{ 'btn-danger' if status_filter == 'banned' else 'btn-outline-danger' }}">已封禁</a>
+    </div>
+</div>
+
+<div class="alert alert-info small py-2 mb-3">
+    <i class="bi bi-info-circle"></i> 密码使用 <strong>bcrypt</strong> 加密存储，任何人（包括管理员）<strong>无法查看明文</strong>。忘记密码请点击右侧"重置密码"按钮，重置为默认密码 <code>0</code>，用户下次登录需修改。
+</div>
+
+{% if users %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>学号</th>
+                <th>昵称</th>
+                <th>角色</th>
+                <th>商品数</th>
+                <th>被举报</th>
+                <th>状态</th>
+                <th>注册时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for u in users %}
+        <tr>
+            <td><code>{{ u.student_id }}</code></td>
+            <td>{{ u.display_name }}</td>
+            <td>{% if u.is_admin() %}<span class="badge bg-primary">管理员</span>{% else %}<span class="badge bg-secondary">用户</span>{% endif %}</td>
+            <td>{{ user_stats[u.id]['product_count'] }}</td>
+            <td>{{ user_stats[u.id]['report_count'] }}</td>
+            <td>
+                {% if u.status == 'banned' %}
+                <span class="badge bg-danger">已封禁</span>
+                {% else %}
+                <span class="badge bg-success">正常</span>
+                {% endif %}
+            </td>
+            <td><small>{{ u.created_at.strftime('%Y-%m-%d') }}</small></td>
+            <td>
+                {% if u.id != current_user.id %}
+                {% if u.status == 'banned' %}
+                <form method="POST" action="{{ url_for('admin.unban_user', user_id=u.id) }}" style="display:inline;">
+                    <button class="btn btn-success btn-sm" onclick="return confirm('确认解封？')">解封</button>
+                </form>
+                {% else %}
+                <button class="btn btn-outline-danger btn-sm" onclick="showBanForm({{ u.id }})">封禁</button>
+                <div id="ban-form-{{ u.id }}" style="display:none;margin-top:4px;">
+                    <form method="POST" action="{{ url_for('admin.ban_user', user_id=u.id) }}" class="input-group input-group-sm">
+                        <input type="text" class="form-control" name="reason" placeholder="封禁原因">
+                        <button class="btn btn-danger">确认封禁</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="hideBanForm({{ u.id }})">取消</button>
+                    </form>
+                </div>
+                {% endif %}
+                <form method="POST" action="{{ url_for('admin.reset_user_password', user_id=u.id) }}" style="display:inline;margin-left:4px;">
+                    <button class="btn btn-outline-warning btn-sm" onclick="return confirm('确认将密码重置为 0？')">重置密码</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted"><i class="bi bi-people display-3"></i><p>未找到用户</p></div>
+{% endif %}
+
+<script>
+function showBanForm(id) { document.getElementById('ban-form-' + id).style.display = ''; }
+function hideBanForm(id) { document.getElementById('ban-form-' + id).style.display = 'none'; }
+</script>
+{% endblock %}

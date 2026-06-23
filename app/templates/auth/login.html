@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}登录 — 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5 col-lg-4">
+        <div class="text-center mb-4 animate-in">
+            <div style="font-size:3rem;">🔄</div>
+            <h4 class="fw-bold mt-2" style="font-family:var(--font-display);">校园二手交易平台</h4>
+            <p class="text-muted small">仅限本校在校生使用</p>
+        </div>
+
+        <div class="card shadow-card animate-in">
+            <div class="card-body p-4">
+                <h5 class="card-title text-center mb-3">登录</h5>
+                <p class="text-center text-muted small mb-4">
+                    使用学号登录，初始密码为 <code>0</code>
+                </p>
+
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label for="student_id" class="form-label">学号</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0" style="border:2px solid var(--c-border);border-right:none;border-radius:10px 0 0 10px;">🎓</span>
+                            <input type="text" class="form-control border-start-0" id="student_id"
+                                   name="student_id" placeholder="请输入13位学号"
+                                   maxlength="13" pattern="\d{13}" required autofocus
+                                   style="border-radius:0 10px 10px 0;">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label">密码</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0" style="border:2px solid var(--c-border);border-right:none;border-radius:10px 0 0 10px;">🔒</span>
+                            <input type="password" class="form-control border-start-0" id="password"
+                                   name="password" placeholder="请输入密码" required
+                                   style="border-radius:0 10px 10px 0;">
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            登录
+                        </button>
+                    </div>
+                </form>
+
+                <p class="text-center text-muted small mt-3 mb-0">
+                    没有账号？请联系管理员创建
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

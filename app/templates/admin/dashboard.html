@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}管理后台{% endblock %}
+
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-shield-check"></i> 管理后台</h3>
+
+<!-- 待处理统计 -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <a href="{{ url_for('admin.review_products', status='pending') }}" class="text-decoration-none">
+            <div class="card border-danger admin-stat-card" style="border-left-color:#dc3545 !important;">
+                <div class="card-body text-center">
+                    <div class="stat-value text-danger">{{ pending_products }}</div>
+                    <small class="text-muted">待审核</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-6">
+        <a href="{{ url_for('admin.review_products', status='high_risk') }}" class="text-decoration-none">
+            <div class="card border-warning admin-stat-card" style="border-left-color:#ffc107 !important;">
+                <div class="card-body text-center">
+                    <div class="stat-value text-warning">{{ high_risk_products }}</div>
+                    <small class="text-muted">高风险</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-6">
+        <a href="{{ url_for('admin.reports') }}" class="text-decoration-none">
+            <div class="card border-info admin-stat-card" style="border-left-color:#0dcaf0 !important;">
+                <div class="card-body text-center">
+                    <div class="stat-value text-info">{{ pending_reports }}</div>
+                    <small class="text-muted">待处理举报</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card admin-stat-card">
+            <div class="card-body text-center">
+                <div class="stat-value text-success">{{ banned_users }}</div>
+                <small class="text-muted">封禁用户</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 功能入口 -->
+<div class="row g-3">
+    <div class="col-md-3 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-box-seam display-5 text-success"></i>
+                <h6 class="mt-2">商品审核</h6>
+                <a href="{{ url_for('admin.review_products') }}" class="btn btn-sm btn-success">进入审核</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-flag display-5 text-warning"></i>
+                <h6 class="mt-2">举报处理</h6>
+                <a href="{{ url_for('admin.reports') }}" class="btn btn-sm btn-warning">进入处理</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-people display-5 text-primary"></i>
+                <h6 class="mt-2">用户管理</h6>
+                <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-primary">进入管理</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-graph-up display-5 text-info"></i>
+                <h6 class="mt-2">平台概览</h6>
+                <small class="text-muted">用户 {{ total_users }} · 商品 {{ total_products }} · 交易 {{ total_transactions }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}我的发布{% endblock %}
+
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-box"></i> 我的发布</h4>
+
+<div class="mb-3">
+    {% set statuses = [('','全部'),('pending','待审核'),('approved','在售'),('rejected','已驳回'),('sold','已售出'),('offline','已下架'),('high_risk','高风险')] %}
+    {% for val, label in statuses %}
+    <a href="?status={{ val }}" class="btn btn-sm {{ 'btn-primary' if status_filter == val else 'btn-outline-primary' }} me-1 mb-1">
+        {{ label }}
+    </a>
+    {% endfor %}
+</div>
+
+{% if products %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>图片</th>
+                <th>标题</th>
+                <th>价格</th>
+                <th>分类</th>
+                <th>状态</th>
+                <th>时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for p in products %}
+        <tr>
+            <td>
+                {% set img = p.images.first() %}
+                {% if img %}<img src="{{ img.url }}" width="50" height="50" style="object-fit:cover;border-radius:4px;">{% endif %}
+            </td>
+            <td>
+                <a href="{{ url_for('product.detail', product_id=p.id) }}" class="text-decoration-none">{{ p.title[:25] }}{% if p.title|length > 25 %}...{% endif %}</a>
+            </td>
+            <td class="text-danger fw-bold">¥{{ p.price }}</td>
+            <td><small>{{ p.category.icon if p.category else '' }} {{ p.category.name if p.category else 'N/A' }}</small></td>
+            <td>
+                {% set status_map = {'pending':'badge bg-secondary','approved':'badge bg-success','rejected':'badge bg-danger','sold':'badge bg-dark','offline':'badge bg-light text-dark','high_risk':'badge bg-warning'} %}
+                {% set status_label = {'pending':'待审核','approved':'在售','rejected':'已驳回','sold':'已售出','offline':'已下架','high_risk':'高风险'} %}
+                <span class="{{ status_map.get(p.status, 'badge bg-secondary') }}">{{ status_label.get(p.status, p.status) }}</span>
+                {% if p.reject_reason %}<br><small class="text-danger">{{ p.reject_reason }}</small>{% endif %}
+            </td>
+            <td><small class="text-muted">{{ p.created_at.strftime('%m-%d') }}</small></td>
+            <td>
+                <div class="btn-group btn-group-sm">
+                    <a href="{{ url_for('product.edit', product_id=p.id) }}" class="btn btn-outline-secondary">编辑</a>
+                    {% if p.status == 'approved' %}
+                    <form method="POST" action="{{ url_for('product.offline', product_id=p.id) }}" style="display:inline;">
+                        <button class="btn btn-outline-danger" onclick="return confirm('确认下架？')">下架</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('product.mark_sold', product_id=p.id) }}" style="display:inline;">
+                        <button class="btn btn-outline-dark">已售</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-inbox display-3"></i>
+    <p>暂无商品</p>
+    <a href="{{ url_for('product.publish') }}" class="btn btn-primary">发布商品</a>
+</div>
+{% endif %}
+{% endblock %}

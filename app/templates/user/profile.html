@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}个人信息{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h4 class="mb-4 fw-bold" style="font-family:var(--font-display);">⚙️ 个人信息</h4>
+
+        <div class="card shadow-card">
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data">
+                    <!-- 头像区 -->
+                    <div class="text-center mb-4">
+                        <div class="position-relative d-inline-block">
+                            <label for="avatar-input" style="cursor:pointer;">
+                                {% if current_user.avatar %}
+                                <img src="{{ current_user.avatar }}" class="rounded-circle border border-3"
+                                     style="width:90px;height:90px;object-fit:cover;border-color:var(--c-mint) !important;">
+                                {% else %}
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold border border-3"
+                                     style="width:90px;height:90px;font-size:2rem;background:linear-gradient(135deg,var(--c-mint),var(--c-mint-dark));border-color:var(--c-mint) !important;">
+                                    {{ current_user.display_name[0] }}
+                                </div>
+                                {% endif %}
+                                <div class="position-absolute bottom-0 end-0 bg-white rounded-circle p-1 shadow-sm" style="transform:translate(25%,25%);">
+                                    <span style="font-size:0.8rem;">📷</span>
+                                </div>
+                            </label>
+                            <input type="file" id="avatar-input" name="avatar" accept="image/*" style="display:none;" onchange="this.form.submit()">
+                        </div>
+                        <small class="text-muted d-block mt-2">点击更换头像</small>
+                    </div>
+
+                    <!-- 学号（只读） -->
+                    <div class="mb-3">
+                        <label class="form-label">学号</label>
+                        <input type="text" class="form-control" value="{{ current_user.student_id }}" readonly disabled style="background:#F8FAF8;">
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="nickname" class="form-label">昵称</label>
+                            <input type="text" class="form-control" id="nickname" name="nickname"
+                                   value="{{ current_user.nickname }}" placeholder="默认显示学号" maxlength="50">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">角色</label>
+                            <input type="text" class="form-control" value="{{ '管理员' if current_user.is_admin() else '普通用户' }}" readonly disabled style="background:#F8FAF8;">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-0">
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">手机号</label>
+                            <input type="tel" class="form-control" id="phone" name="phone"
+                                   value="{{ current_user.phone }}" placeholder="选填" maxlength="20">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">邮箱</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                   value="{{ current_user.email }}" placeholder="选填" maxlength="100">
+                        </div>
+                    </div>
+
+                    <div class="mb-3 mt-0">
+                        <label for="contact_info" class="form-label">默认联系方式 <small class="text-muted">（买家可见）</small></label>
+                        <input type="text" class="form-control" id="contact_info" name="contact_info"
+                               value="{{ current_user.contact_info }}" placeholder="如：微信 xxx 或 QQ xxx">
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> 保存</button>
+                        <a href="{{ url_for('auth.change_password') }}" class="btn btn-outline-warning"><i class="bi bi-key"></i> 修改密码</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

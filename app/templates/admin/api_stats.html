@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}API用量统计{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4><i class="bi bi-cloud"></i> API 用量统计</h4>
+    <div>
+        <form method="POST" action="{{ url_for('admin.train_nlp_model') }}" style="display:inline;">
+            <button class="btn btn-sm btn-outline-success" onclick="return confirm('使用用户反馈数据训练分类模型？')">
+                <i class="bi bi-cpu"></i> 训练分类模型
+            </button>
+        </form>
+        <a href="{{ url_for('admin.forbidden_words') }}" class="btn btn-sm btn-outline-warning">
+            <i class="bi bi-shield"></i> 敏感词管理
+        </a>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-secondary">← 返回</a>
+    </div>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row g-3 mb-4">
+    <div class="col-md-2 col-6">
+        <div class="card text-center admin-stat-card">
+            <div class="card-body"><div class="stat-value">{{ total_calls }}</div><small class="text-muted">总调用</small></div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-center" style="border-left:4px solid #198754;">
+            <div class="card-body"><div class="stat-value text-success">{{ text_calls }}</div><small class="text-muted">文本审核</small></div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-center" style="border-left:4px solid #0dcaf0;">
+            <div class="card-body"><div class="stat-value text-info">{{ image_calls }}</div><small class="text-muted">图片审核</small></div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-center" style="border-left:4px solid #6f42c1;">
+            <div class="card-body"><div class="stat-value text-purple">{{ ocr_calls }}</div><small class="text-muted">OCR识别</small></div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-center" style="border-left:4px solid #dc3545;">
+            <div class="card-body"><div class="stat-value text-danger">{{ violations }}</div><small class="text-muted">违规检测</small></div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-center" style="border-left:4px solid #ffc107;">
+            <div class="card-body"><div class="stat-value text-warning">¥{{ estimated_cost }}</div><small class="text-muted">预估费用</small></div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-6"><small class="text-muted">平均响应耗时：{{ avg_duration }} ms</small></div>
+    <div class="col-md-6 text-end"><small class="text-muted">预估月费用约 ¥{{ (estimated_cost / max(total_calls, 1) * 3000)|round(1) if total_calls > 0 else 0 }}（按 3000 次调用估算）</small></div>
+</div>
+
+<!-- 最近调用 -->
+<h5 class="mb-2">最近 20 条调用记录</h5>
+{% if recent %}
+<div class="table-responsive">
+    <table class="table table-sm table-hover">
+        <thead><tr><th>时间</th><th>类型</th><th>内容</th><th>违规</th><th>耗时</th></tr></thead>
+        <tbody>
+        {% for r in recent %}
+        <tr>
+            <td><small>{{ r.created_at.strftime('%m-%d %H:%M:%S') }}</small></td>
+            <td>
+                {% set type_map = {'text_check':'📝 文本','image_check':'🖼 图片','ocr':'📷 OCR'} %}
+                {{ type_map.get(r.call_type, r.call_type) }}
+            </td>
+            <td><small class="text-muted">{{ r.request_summary[:40] }}</small></td>
+            <td>{% if r.is_violation %}<span class="badge bg-danger">违规</span>{% else %}<span class="badge bg-success">正常</span>{% endif %}</td>
+            <td><small>{{ r.duration_ms|round(1) }}ms</small></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">暂无 API 调用记录</p>
+{% endif %}
+{% endblock %}

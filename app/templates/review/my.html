@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}我的评价{% endblock %}
+
+{% block content %}
+<h4><i class="bi bi-star"></i> 我的评价</h4>
+
+<div class="card mb-4">
+    <div class="card-body text-center">
+        <span class="fs-2 text-warning fw-bold">{{ good_rate }}%</span> 好评率
+        <small class="text-muted ms-2">（共 {{ total_count }} 条评价）</small>
+    </div>
+</div>
+
+<h5 class="text-muted">我收到的评价</h5>
+{% if received %}
+{% for r in received %}
+<div class="card mb-2">
+    <div class="card-body py-2">
+        <strong>{{ r.reviewer.display_name }}</strong>
+        <span class="ms-2">
+            {% if r.rating == 'good' %}👍 好评{% elif r.rating == 'neutral' %}😐 中评{% else %}👎 差评{% endif %}
+        </span>
+        <small class="text-muted float-end">{{ r.created_at.strftime('%m-%d') }}</small>
+        {% if r.content %}<p class="mb-0 mt-1 text-muted small">{{ r.content }}</p>{% endif %}
+    </div>
+</div>
+{% endfor %}
+{% else %}<p class="text-muted">暂无评价</p>{% endif %}
+
+<h5 class="text-muted mt-4">我给出的评价</h5>
+{% if given %}
+{% for r in given %}
+<div class="card mb-2">
+    <div class="card-body py-2">
+        评价 <strong>{{ r.reviewee.display_name }}</strong>
+        <span class="ms-2">{% if r.rating == 'good' %}👍{% elif r.rating == 'neutral' %}😐{% else %}👎{% endif %}</span>
+        <small class="text-muted float-end">{{ r.created_at.strftime('%m-%d') }}</small>
+    </div>
+</div>
+{% endfor %}
+{% else %}<p class="text-muted">暂无评价</p>{% endif %}
+{% endblock %}

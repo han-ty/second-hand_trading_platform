@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}我的收藏{% endblock %}
+
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-heart"></i> 我的收藏</h4>
+
+{% if favs %}
+<div class="row">
+{% for fav in favs %}
+<div class="col-md-3 col-sm-6 mb-3">
+    <div class="card product-card h-100 {% if fav.product.status not in ('approved',) %}opacity-50{% endif %}">
+        {% set img = fav.product.images.first() %}
+        {% if img %}<img src="{{ img.url }}" class="card-img-top" alt="{{ fav.product.title }}">{% endif %}
+        <div class="card-body p-2">
+            <h6 class="card-title text-truncate">
+                <a href="{{ url_for('product.detail', product_id=fav.product_id) }}" class="text-decoration-none text-dark">{{ fav.product.title }}</a>
+            </h6>
+            <span class="text-danger fw-bold">¥{{ fav.product.price }}</span>
+            {% if fav.product.status != 'approved' %}
+            <br><span class="badge bg-secondary">已下架/售出</span>
+            {% endif %}
+            <br><small class="text-muted">{{ fav.created_at.strftime('%m-%d') }}</small>
+        </div>
+    </div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-heart display-3"></i>
+    <p>还没有收藏商品</p>
+    <a href="{{ url_for('product.list') }}" class="btn btn-primary">浏览商品</a>
+</div>
+{% endif %}
+{% endblock %}

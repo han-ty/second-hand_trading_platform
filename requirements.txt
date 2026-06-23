@@ -1,0 +1,33 @@
+# Flask 核心
+flask>=3.0
+flask-login>=0.6
+flask-sqlalchemy>=3.1
+flask-migrate>=4.0
+flask-admin>=1.6
+
+# 数据库
+mysqlclient>=2.2
+redis>=5.0
+
+# 定时任务
+apscheduler>=3.10
+
+# 任务队列（后续接入）
+celery>=5.3
+
+# NLP 本地模型
+jieba>=0.42
+fasttext>=0.9
+
+# 阿里云 SDK
+alibabacloud-green20220302>=1.0
+alibabacloud-ocr-api20210707>=1.0
+alibabacloud-tea-openapi>=0.3
+
+# 工具
+python-dotenv>=1.0
+pillow>=10.0
+werkzeug>=3.0
+
+# 部署
+gunicorn>=22.0

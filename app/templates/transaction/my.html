@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}我的交易{% endblock %}
+
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-arrow-left-right"></i> 我的交易</h4>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link {{ 'active' if status_filter == '' }}" href="?">全部</a></li>
+    <li class="nav-item"><a class="nav-link {{ 'active' if status_filter == 'pending' }}" href="?status=pending">待确认</a></li>
+    <li class="nav-item"><a class="nav-link {{ 'active' if status_filter == 'in_progress' }}" href="?status=in_progress">进行中</a></li>
+    <li class="nav-item"><a class="nav-link {{ 'active' if status_filter == 'completed' }}" href="?status=completed">已完成</a></li>
+    <li class="nav-item"><a class="nav-link {{ 'active' if status_filter == 'cancelled' }}" href="?status=cancelled">已取消</a></li>
+</ul>
+
+{% macro tx_table(transactions, role) %}
+{% if transactions %}
+<div class="table-responsive mb-4">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>商品</th><th>对方</th><th>金额</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+        <tbody>
+        {% for tx in transactions %}
+        <tr>
+            <td><a href="{{ url_for('product.detail', product_id=tx.product_id) }}" class="text-decoration-none">{{ tx.product.title[:20] }}</a></td>
+            <td>
+                {% if role == 'buyer' %}
+                {{ tx.seller.display_name }}
+                {% else %}
+                {{ tx.buyer.display_name }}
+                {% endif %}
+            </td>
+            <td class="text-danger fw-bold">¥{{ tx.product.price }}</td>
+            <td>
+                {% set sm = {'pending':'badge bg-secondary','in_progress':'badge bg-info','completed':'badge bg-success','cancelled':'badge bg-light text-dark'} %}
+                {% set sl = {'pending':'待确认','in_progress':'进行中','completed':'已完成','cancelled':'已取消'} %}
+                <span class="{{ sm.get(tx.status, 'badge bg-secondary') }}">{{ sl.get(tx.status, tx.status) }}</span>
+            </td>
+            <td><small>{{ tx.created_at.strftime('%m-%d %H:%M') }}</small></td>
+            <td>
+                <div class="btn-group btn-group-sm">
+                    {% if tx.status in ('pending', 'in_progress') %}
+                    <form method="POST" action="{{ url_for('transaction.confirm', tx_id=tx.id) }}" style="display:inline">
+                        <button class="btn btn-success btn-sm" onclick="return confirm('确认交易完成？')">确认完成</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('transaction.cancel', tx_id=tx.id) }}" style="display:inline">
+                        <button class="btn btn-outline-secondary btn-sm">取消</button>
+                    </form>
+                    {% endif %}
+                    {% if tx.status == 'completed' %}
+                    <a href="{{ url_for('review.write', tx_id=tx.id) }}" class="btn btn-outline-warning btn-sm">
+                        {% if tx.reviews.filter_by(reviewer_id=current_user.id).first() %}已评价{% else %}去评价{% endif %}
+                    </a>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endmacro %}
+
+<h5 class="text-muted mb-3"><i class="bi bi-cart"></i> 我买到的</h5>
+{% if bought %}
+{{ tx_table(bought, 'buyer') }}
+{% else %}
+<p class="text-muted">暂无记录</p>
+{% endif %}
+
+<h5 class="text-muted mb-3 mt-4"><i class="bi bi-tag"></i> 我卖出的</h5>
+{% if sold %}
+{{ tx_table(sold, 'seller') }}
+{% else %}
+<p class="text-muted">暂无记录</p>
+{% endif %}
+{% endblock %}

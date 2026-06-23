@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}编辑商品{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h4 class="mb-3"><i class="bi bi-pencil"></i> 编辑商品</h4>
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">标题</label>
+                <input type="text" class="form-control" name="title" value="{{ product.title }}" maxlength="60" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">分类</label>
+                <select class="form-select" name="category_id" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if product.category_id == cat.id %}selected{% endif %}>{{ cat.icon }} {{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">成色</label>
+                <div class="d-flex gap-2">
+                    {% set conditions = [('new','全新'),('like_new','几乎全新'),('light_use','轻微使用痕迹'),('heavy_use','明显使用痕迹')] %}
+                    {% for val, label in conditions %}
+                    <input type="radio" class="btn-check" name="condition" value="{{ val }}" id="econd_{{ val }}" {% if product.condition==val %}checked{% endif %}>
+                    <label class="btn btn-outline-secondary" for="econd_{{ val }}">{{ label }}</label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col"><label class="form-label">原价</label><div class="input-group"><span class="input-group-text">¥</span><input type="number" class="form-control" name="original_price" step="0.01" value="{{ product.original_price or '' }}"></div></div>
+                <div class="col"><label class="form-label">售价</label><div class="input-group"><span class="input-group-text">¥</span><input type="number" class="form-control" name="price" step="0.01" value="{{ product.price }}" required></div></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">联系方式</label>
+                <input type="text" class="form-control" name="contact" value="{{ product.contact }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">描述</label>
+                <textarea class="form-control" name="description" rows="5" required>{{ product.description }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">保存修改</button>
+            <a href="{{ url_for('product.my') }}" class="btn btn-secondary">取消</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }} - 二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-7">
+        <!-- 图片轮播 -->
+        {% set images = product.images.all() %}
+        {% if images %}
+        <div id="productCarousel" class="carousel slide mb-3" data-bs-ride="false">
+            <div class="carousel-inner rounded">
+                {% for img in images %}
+                <div class="carousel-item {% if loop.first %}active{% endif %}">
+                    <img src="{{ img.url }}" class="d-block w-100" style="max-height:400px;object-fit:contain;background:#f8f9fa;" alt="商品图{{ loop.index }}">
+                </div>
+                {% endfor %}
+            </div>
+            {% if images|length > 1 %}
+            <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon bg-dark rounded-circle"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon bg-dark rounded-circle"></span>
+            </button>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height:300px;">
+            <span class="text-muted">暂无图片</span>
+        </div>
+        {% endif %}
+
+        <!-- 描述 -->
+        <div class="card mb-3">
+            <div class="card-header fw-bold">商品描述</div>
+            <div class="card-body">
+                <p class="card-text" style="white-space:pre-wrap;">{{ product.description }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <!-- 商品信息 -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4>{{ product.title }}</h4>
+                <div class="mb-2">
+                    <span class="fs-3 text-danger fw-bold">¥{{ product.price }}</span>
+                    {% if product.original_price %}
+                    <small class="text-muted text-decoration-line-through ms-2">¥{{ product.original_price }}</small>
+                    {% endif %}
+                </div>
+                <table class="table table-sm mb-0">
+                    <tr><td class="text-muted" width="80">分类</td><td>{{ product.category.icon }} {{ product.category.name }}</td></tr>
+                    <tr><td class="text-muted">成色</td>
+                        <td>
+                            {% set cond_map = {'new':'全新','like_new':'几乎全新','light_use':'轻微使用痕迹','heavy_use':'明显使用痕迹'} %}
+                            {{ cond_map.get(product.condition, product.condition) }}
+                        </td>
+                    </tr>
+                    <tr><td class="text-muted">交易方式</td><td>🤝 面对面交易</td></tr>
+                    <tr><td class="text-muted">发布时间</td><td>{{ product.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+                    <tr><td class="text-muted">浏览量</td><td><i class="bi bi-eye"></i> {{ product.view_count }}</td></tr>
+                    <tr><td class="text-muted">收藏量</td><td><i class="bi bi-heart"></i> {{ product.favorite_count }}</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- 卖家信息 -->
+        <div class="card mb-3">
+            <div class="card-header fw-bold">卖家信息</div>
+            <div class="card-body">
+                <a href="{{ url_for('user.public_profile', user_id=product.seller.id) }}" class="text-decoration-none">
+                    <div class="d-flex align-items-center mb-2">
+                        {% if product.seller.avatar %}
+                        <img src="{{ product.seller.avatar }}" class="rounded-circle me-2" style="width:40px;height:40px;object-fit:cover;">
+                        {% else %}
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold me-2"
+                             style="width:40px;height:40px;background:linear-gradient(135deg,var(--c-mint),var(--c-mint-dark));">
+                            {{ product.seller.display_name[0] }}
+                        </div>
+                        {% endif %}
+                        <div>
+                            <strong style="color:var(--c-text);">{{ product.seller.display_name }}</strong>
+                            <br><small class="text-muted">点击查看主页 →</small>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="d-grid gap-2">
+            <!-- 状态提示 -->
+            {% if product.status == 'pending' %}
+            <div class="alert alert-warning text-center mb-0"><i class="bi bi-hourglass"></i> 该商品正在等待管理员审核</div>
+            {% elif product.status == 'high_risk' %}
+            <div class="alert alert-warning text-center mb-0"><i class="bi bi-exclamation-triangle"></i> 该商品已被标记为高风险，需优先审核</div>
+            {% elif product.status == 'rejected' %}
+            <div class="alert alert-danger text-center mb-0"><i class="bi bi-x-circle"></i> 该商品已被驳回：{{ product.reject_reason }}</div>
+            {% elif product.status == 'sold' %}
+            <div class="alert alert-dark text-center mb-0"><i class="bi bi-check-circle"></i> 该商品已售出</div>
+            {% elif product.status == 'offline' %}
+            <div class="alert alert-secondary text-center mb-0"><i class="bi bi-arrow-down-circle"></i> 该商品已下架</div>
+            {% endif %}
+
+            <!-- 管理员快速审核 -->
+            {% if current_user.is_admin() and product.status in ('pending', 'high_risk') %}
+            <form method="POST" action="{{ url_for('admin.approve_product', product_id=product.id) }}" class="d-grid">
+                <input type="hidden" name="from" value="detail">
+                <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> 审核通过</button>
+            </form>
+            <button class="btn btn-outline-danger btn-sm" onclick="showReject()"><i class="bi bi-x-lg"></i> 驳回</button>
+            <div id="reject-form" style="display:none;margin-top:4px;">
+                <form method="POST" action="{{ url_for('admin.reject_product', product_id=product.id) }}" class="input-group input-group-sm">
+                    <input type="hidden" name="from" value="detail">
+                    <input type="text" class="form-control" name="reason" placeholder="驳回原因" required>
+                    <button class="btn btn-danger">确认驳回</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="hideReject()">取消</button>
+                </form>
+            </div>
+            {% endif %}
+
+            {% if product.seller_id != current_user.id %}
+            <a href="{{ url_for('message.start_chat', product_id=product.id) }}"
+               class="btn btn-primary btn-lg">
+                <i class="bi bi-chat-dots"></i> 联系卖家
+            </a>
+            {% endif %}
+
+            {% if product.seller_id != current_user.id %}
+            {% if my_tx %}
+            <div class="alert alert-info mb-0">
+                <strong>交易状态：</strong>
+                {% set tsl = {'pending':'待确认','in_progress':'进行中','completed':'已完成','cancelled':'已取消'} %}
+                {{ tsl.get(my_tx.status, my_tx.status) }}
+                <a href="{{ url_for('transaction.my') }}" class="btn btn-sm btn-outline-info ms-2">查看交易</a>
+            </div>
+            {% endif %}
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-danger btn-sm flex-fill" id="favorite-btn"
+                        data-product-id="{{ product.id }}" data-favorited="{{ 'true' if is_favorited else 'false' }}">
+                    <i class="bi {% if is_favorited %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                    <span>{% if is_favorited %}已收藏{% else %}收藏{% endif %}</span>
+                </button>
+                <a href="{{ url_for('report.file', product_id=product.id) }}" class="btn btn-outline-warning btn-sm flex-fill">
+                    <i class="bi bi-flag"></i> 举报
+                </a>
+            </div>
+            {% endif %}
+            {% if product.seller_id == current_user.id %}
+            <a href="{{ url_for('product.edit', product_id=product.id) }}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil"></i> 编辑商品
+            </a>
+            {% if product.status == 'approved' %}
+            <form method="POST" action="{{ url_for('product.offline', product_id=product.id) }}" class="d-grid">
+                <button type="submit" class="btn btn-outline-secondary" onclick="return confirm('确认下架？')">
+                    <i class="bi bi-arrow-down-circle"></i> 下架
+                </button>
+            </form>
+            <form method="POST" action="{{ url_for('product.mark_sold', product_id=product.id) }}" class="d-grid">
+                <button type="submit" class="btn btn-outline-dark" onclick="return confirm('确认标记为已售出？')">
+                    <i class="bi bi-check-circle"></i> 标记已售
+                </button>
+            </form>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 管理员驳回表单
+function showReject() { document.getElementById('reject-form').style.display = ''; }
+function hideReject() { document.getElementById('reject-form').style.display = 'none'; }
+
+// 收藏按钮 AJAX
+document.getElementById('favorite-btn')?.addEventListener('click', async function() {
+    const productId = this.dataset.productId;
+    const res = await fetch('/api/favorites', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({product_id: parseInt(productId)})
+    });
+    const data = await res.json();
+    const icon = this.querySelector('i');
+    const span = this.querySelector('span');
+    if (data.favorited) {
+        icon.className = 'bi bi-heart-fill';
+        span.textContent = '已收藏';
+        this.dataset.favorited = 'true';
+    } else {
+        icon.className = 'bi bi-heart';
+        span.textContent = '收藏';
+        this.dataset.favorited = 'false';
+    }
+});
+</script>
+{% endblock %}

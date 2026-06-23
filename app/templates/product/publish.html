@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}发布商品{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h4 class="mb-3"><i class="bi bi-plus-circle"></i> 发布商品</h4>
+
+        <form method="POST" enctype="multipart/form-data" id="publish-form">
+            <!-- 标题 + 分类推荐 -->
+            <div class="mb-3">
+                <label class="form-label">商品标题 <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <input type="text" class="form-control {% if errors.title %}is-invalid{% endif %}"
+                           name="title" maxlength="60" value="{{ form.get('title', '') }}"
+                           placeholder="例如：高等数学第七版 几乎全新"
+                           id="title-input" required>
+                    <span class="input-group-text bg-info text-white" id="category-hint" style="display:none;cursor:pointer;"
+                          onclick="applyRecommendation()"></span>
+                </div>
+                {% if errors.title %}<div class="invalid-feedback d-block">{{ errors.title }}</div>{% endif %}
+                <small class="text-muted">最多60字，系统将自动推荐分类</small>
+            </div>
+
+            <!-- 分类 -->
+            <div class="mb-3">
+                <label class="form-label">分类 <span class="text-danger">*</span></label>
+                <select class="form-select {% if errors.category_id %}is-invalid{% endif %}"
+                        name="category_id" id="category-select" required>
+                    <option value="">请选择</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if form.get('category_id','')|string == cat.id|string %}selected{% endif %}>
+                        {{ cat.icon }} {{ cat.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+                {% if errors.category_id %}<div class="invalid-feedback d-block">{{ errors.category_id }}</div>{% endif %}
+            </div>
+
+            <!-- 图片上传 -->
+            <div class="mb-3">
+                <label class="form-label">商品图片 <span class="text-danger">*</span>（最多10张）</label>
+                <input type="file" class="form-control {% if errors.images %}is-invalid{% endif %}"
+                       name="images" accept="image/*" multiple id="image-input">
+                {% if errors.images %}<div class="invalid-feedback d-block">{{ errors.images }}</div>{% endif %}
+                <div id="image-preview" class="image-upload-preview mt-2"></div>
+            </div>
+
+            <!-- 成色 -->
+            <div class="mb-3">
+                <label class="form-label">成色 <span class="text-danger">*</span></label>
+                <div class="d-flex gap-2 flex-wrap">
+                    {% set conditions = [('new','全新'),('like_new','几乎全新'),('light_use','轻微使用痕迹'),('heavy_use','明显使用痕迹')] %}
+                    {% for val, label in conditions %}
+                    <input type="radio" class="btn-check" name="condition" value="{{ val }}"
+                           id="cond_{{ val }}" {% if form.get('condition','') == val %}checked{% endif %}>
+                    <label class="btn btn-outline-secondary" for="cond_{{ val }}">{{ label }}</label>
+                    {% endfor %}
+                </div>
+                {% if errors.condition %}<div class="text-danger small">{{ errors.condition }}</div>{% endif %}
+            </div>
+
+            <!-- 价格 -->
+            <div class="row mb-3">
+                <div class="col">
+                    <label class="form-label">原价 <small class="text-muted">(选填)</small></label>
+                    <div class="input-group">
+                        <span class="input-group-text">¥</span>
+                        <input type="number" class="form-control" name="original_price"
+                               step="0.01" min="0" value="{{ form.get('original_price', '') }}" placeholder="买入价">
+                    </div>
+                </div>
+                <div class="col">
+                    <label class="form-label">售价 <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text">¥</span>
+                        <input type="number" class="form-control {% if errors.price %}is-invalid{% endif %}"
+                               name="price" step="0.01" min="0.01"
+                               value="{{ form.get('price', '') }}" placeholder="必须大于0" required>
+                    </div>
+                    {% if errors.price %}<div class="invalid-feedback d-block">{{ errors.price }}</div>{% endif %}
+                </div>
+            </div>
+
+            <!-- 交易方式 -->
+            <div class="mb-3">
+                <label class="form-label">交易方式</label>
+                <div class="alert bg-mint-light border-0 rounded-3 py-2 mb-0 small">
+                    🤝 本平台仅支持<strong>面对面交易</strong>，请自行与买家约定时间和地点
+                </div>
+            </div>
+
+            <!-- 联系方式 -->
+            <div class="mb-3">
+                <label class="form-label">联系方式 <small class="text-muted">(选填，不填则使用个人信息中的默认联系方式)</small></label>
+                <input type="text" class="form-control" name="contact"
+                       value="{{ form.get('contact', '') }}" placeholder="微信/QQ/手机号">
+            </div>
+
+            <!-- 描述 -->
+            <div class="mb-3">
+                <label class="form-label">商品描述 <span class="text-danger">*</span></label>
+                <textarea class="form-control {% if errors.description %}is-invalid{% endif %}"
+                          name="description" rows="5"
+                          placeholder="详细描述商品状况、使用时长、瑕疵等">{{ form.get('description', '') }}</textarea>
+                {% if errors.description %}<div class="invalid-feedback d-block">{{ errors.description }}</div>{% endif %}
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-check-lg"></i> 提交审核
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 图片预览
+document.getElementById('image-input').addEventListener('change', function(e) {
+    const preview = document.getElementById('image-preview');
+    preview.innerHTML = '';
+    Array.from(e.target.files).forEach((file, i) => {
+        if (i >= 9) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            const img = document.createElement('img');
+            img.src = ev.target.result;
+            img.className = 'preview-item';
+            preview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    });
+});
+
+// 分类推荐
+let debounceTimer;
+document.getElementById('title-input').addEventListener('input', function() {
+    clearTimeout(debounceTimer);
+    const title = this.value;
+    if (title.length < 2) {
+        document.getElementById('category-hint').style.display = 'none';
+        return;
+    }
+    debounceTimer = setTimeout(async () => {
+        const res = await fetch('/api/nlp/recommend-category', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({title})
+        });
+        const data = await res.json();
+        const hint = document.getElementById('category-hint');
+        if (data.category_name && data.confidence > 0.5) {
+            hint.textContent = '推荐：' + data.category_name;
+            hint.style.display = '';
+            hint.dataset.category = data.category_name;
+        } else {
+            hint.style.display = 'none';
+        }
+    }, 400);
+});
+
+function applyRecommendation() {
+    const catName = document.getElementById('category-hint').dataset.category;
+    const select = document.getElementById('category-select');
+    for (let opt of select.options) {
+        if (opt.text.includes(catName)) {
+            select.value = opt.value;
+            break;
+        }
+    }
+}
+</script>
+{% endblock %}

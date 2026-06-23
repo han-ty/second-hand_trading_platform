@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}浏览商品{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0"><i class="bi bi-grid"></i> 浏览商品</h4>
+    <a href="{{ url_for('product.publish') }}" class="btn btn-success btn-sm">
+        <i class="bi bi-plus-circle"></i> 发布
+    </a>
+</div>
+
+<!-- 搜索栏 -->
+<form method="GET" action="{{ url_for('product.list') }}" class="mb-3">
+    <div class="input-group">
+        <input type="text" class="form-control" name="keyword" value="{{ keyword }}"
+               placeholder="搜索商品标题或描述…" style="border-radius:12px 0 0 12px;">
+        <button class="btn btn-primary" type="submit" style="border-radius:0 12px 12px 0;">
+            🔍 搜索
+        </button>
+        {% if keyword %}
+        <a href="{{ url_for('product.list') }}" class="btn btn-outline-secondary">清除</a>
+        {% endif %}
+    </div>
+</form>
+
+<div id="product-list-app">
+    <div class="row">
+        <!-- 筛选栏 -->
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-header fw-bold"><i class="bi bi-funnel"></i> 筛选</div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <label class="form-label small">分类</label>
+                        <select class="form-select form-select-sm" v-model="filters.category" @change="applyFilters">
+                            <option value="">全部</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.name }}">{{ cat.icon }} {{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">成色</label>
+                        <select class="form-select form-select-sm" v-model="filters.condition" @change="applyFilters">
+                            <option value="">全部</option>
+                            <option value="new">全新</option>
+                            <option value="like_new">几乎全新</option>
+                            <option value="light_use">轻微使用痕迹</option>
+                            <option value="heavy_use">明显使用痕迹</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">价格区间</label>
+                        <div class="input-group input-group-sm">
+                            <input type="number" class="form-control" placeholder="最低" v-model="filters.minPrice">
+                            <span class="input-group-text">~</span>
+                            <input type="number" class="form-control" placeholder="最高" v-model="filters.maxPrice">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm w-100 mt-2" @click="applyFilters">筛选</button>
+                    <button class="btn btn-outline-secondary btn-sm w-100 mt-1" @click="resetFilters">重置</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 商品列表 -->
+        <div class="col-md-9">
+            <!-- 排序 -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="btn-group btn-group-sm">
+                    {% set sorts = [('hot','按热度'),('newest','最新'),('price_asc','价格↑'),('price_desc','价格↓')] %}
+                    {% for val, label in sorts %}
+                    <a href="?sort={{ val }}&category={{ category }}&condition={{ condition }}&min_price={{ min_price }}&max_price={{ max_price }}&keyword={{ keyword }}"
+                       class="btn btn-sm {{ 'btn-primary' if sort == val else 'btn-outline-primary' }}">{{ label }}</a>
+                    {% endfor %}
+                </div>
+                <small class="text-muted">共 {{ pagination.total }} 件</small>
+            </div>
+
+            <!-- 服务端渲染的商品网格（首屏即显示） -->
+            <div class="product-grid" id="product-grid">
+                {% if products %}
+                {% for p in products %}
+                <div class="card product-card">
+                    {% set img = p.images.first() %}
+                    {% if img %}
+                    <img src="{{ img.url }}" class="card-img-top" alt="{{ p.title }}" style="height:180px;object-fit:cover;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22180%22><rect fill=%22%23eee%22 width=%22200%22 height=%22180%22/><text x=%22100%22 y=%2290%22 text-anchor=%22middle%22 fill=%22%23999%22>暂无图片</text></svg>'">
+                    {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center" style="height:180px;">
+                        <span class="text-muted">暂无图片</span>
+                    </div>
+                    {% endif %}
+                    <div class="card-body p-2">
+                        <h6 class="card-title mb-1 text-truncate">
+                            <a href="{{ url_for('product.detail', product_id=p.id) }}" class="text-decoration-none text-dark stretched-link">{{ p.title }}</a>
+                        </h6>
+                        <span class="text-danger fw-bold">¥{{ p.price }}</span>
+                        {% if p.original_price %}
+                        <small class="text-muted text-decoration-line-through ms-1">¥{{ p.original_price|int }}</small>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center mt-1" style="position:relative;z-index:2;">
+                            <small class="text-muted">
+                                {% set cmap = {'new':'全新','like_new':'几乎全新','light_use':'轻微使用痕迹','heavy_use':'明显使用痕迹'} %}
+                                {{ cmap.get(p.condition, p.condition) }}
+                            </small>
+                            <small class="text-muted">
+                                {% if p.id in fav_ids %}<i class="bi bi-heart-fill text-danger"></i>{% else %}<i class="bi bi-eye"></i>{% endif %}
+                                {{ p.view_count }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="col-12 text-center py-5 text-muted">
+                    <i class="bi bi-inbox display-1"></i>
+                    <p>暂无在售商品</p>
+                    <a href="{{ url_for('product.publish') }}" class="btn btn-primary">发布商品</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- 分页 -->
+            {% if pagination.pages > 1 %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+                        <a class="page-link" href="?page={{ pagination.prev_num }}&sort={{ sort }}&category={{ category }}&condition={{ condition }}&min_price={{ min_price }}&max_price={{ max_price }}&keyword={{ keyword }}" {% if not pagination.has_prev %}tabindex="-1"{% endif %}>上一页</a>
+                    </li>
+                    {% for pn in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                    {% if pn %}
+                    <li class="page-item {{ 'active' if pn == pagination.page }}">
+                        <a class="page-link" href="?page={{ pn }}&sort={{ sort }}&category={{ category }}&condition={{ condition }}&min_price={{ min_price }}&max_price={{ max_price }}&keyword={{ keyword }}">{{ pn }}</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                    {% endif %}
+                    {% endfor %}
+                    <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+                        <a class="page-link" href="?page={{ pagination.next_num }}&sort={{ sort }}&category={{ category }}&condition={{ condition }}&min_price={{ min_price }}&max_price={{ max_price }}&keyword={{ keyword }}" {% if not pagination.has_next %}tabindex="-1"{% endif %}>下一页</a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Vue 3 局部增强：筛选和翻页不刷新页面 -->
+<script src="https://unpkg.com/vue@3.4.21/dist/vue.global.prod.js"></script>
+<script>
+(function() {
+    if (typeof Vue === 'undefined') return;  // Vue 加载失败，用服务端渲染兜底
+
+    const app = Vue.createApp({
+        data() {
+            return {
+                filters: {
+                    category: '{{ category }}',
+                    condition: '{{ condition }}',
+                    minPrice: '{{ min_price }}',
+                    maxPrice: '{{ max_price }}',
+                },
+                sort: '{{ sort }}',
+                loading: false,
+            };
+        },
+        methods: {
+            async applyFilters() {
+                this.loading = true;
+                const params = new URLSearchParams({ sort: this.sort, ...this.filters });
+                for (let k of ['minPrice', 'maxPrice', 'category', 'condition'])
+                    if (!params.get(k)) params.delete(k);
+                try {
+                    const res = await fetch('/product/api/list?' + params.toString());
+                    if (!res.ok) throw new Error('err');
+                    const data = await res.json();
+                    this.renderProducts(data);
+                } catch (e) {
+                    // 回退到服务端刷新
+                    window.location.href = '/product/?' + params.toString();
+                }
+                this.loading = false;
+            },
+            renderProducts(data) {
+                const grid = document.getElementById('product-grid');
+                if (!grid) return;
+                if (!data.items || data.items.length === 0) {
+                    grid.innerHTML = '<div class="col-12 text-center py-5 text-muted"><i class="bi bi-inbox display-1"></i><p>暂无商品</p></div>';
+                    return;
+                }
+                const cmap = { new: '全新', like_new: '几乎全新', light_use: '轻微使用痕迹', heavy_use: '明显使用痕迹' };
+                grid.innerHTML = data.items.map(p =>
+                    `<div class="card product-card">
+                        <img src="${p.thumbnail || ''}" class="card-img-top" alt="${p.title}" style="height:180px;object-fit:cover;" onerror="this.style.display='none'">
+                        <div class="card-body p-2">
+                            <h6 class="card-title mb-1 text-truncate">
+                                <a href="/product/${p.id}" class="text-decoration-none text-dark stretched-link">${p.title}</a>
+                            </h6>
+                            <span class="text-danger fw-bold">¥${p.price}</span>
+                            ${p.original_price ? '<small class="text-muted text-decoration-line-through ms-1">¥'+Math.floor(p.original_price)+'</small>' : ''}
+                            <div class="d-flex justify-content-between align-items-center mt-1" style="position:relative;z-index:2;">
+                                <small class="text-muted">${cmap[p.condition] || p.condition}</small>
+                                <small class="text-muted"><i class="bi bi-eye"></i> ${p.view_count}</small>
+                            </div>
+                        </div>
+                    </div>`
+                ).join('');
+
+                // 更新分页
+                const pageNav = document.querySelector('#product-list-app nav');
+                if (pageNav && data.total_pages > 1) {
+                    let html = '<ul class="pagination justify-content-center">';
+                    const cp = data.current_page, tp = data.total_pages;
+                    const buildUrl = (p) => '/product/?page=' + p + '&sort=' + this.sort + '&category=' + (this.filters.category||'') + '&condition=' + (this.filters.condition||'') + '&min_price=' + (this.filters.minPrice||'') + '&max_price=' + (this.filters.maxPrice||'');
+                    html += '<li class="page-item' + (cp <= 1 ? ' disabled' : '') + '"><a class="page-link" href="' + buildUrl(cp-1) + '">上一页</a></li>';
+                    for (let p = 1; p <= tp; p++) {
+                        html += '<li class="page-item' + (p === cp ? ' active' : '') + '"><a class="page-link" href="' + buildUrl(p) + '">' + p + '</a></li>';
+                    }
+                    html += '<li class="page-item' + (cp >= tp ? ' disabled' : '') + '"><a class="page-link" href="' + buildUrl(cp+1) + '">下一页</a></li>';
+                    html += '</ul>';
+                    pageNav.innerHTML = html;
+                }
+                // 更新计数
+                const countEl = document.querySelector('#product-list-app .text-muted small');
+                // find the count text near sort buttons
+                const headerRow = document.querySelector('#product-list-app .d-flex.justify-content-between');
+                if (headerRow) {
+                    const small = headerRow.querySelector('small');
+                    if (small) small.textContent = '共 ' + data.total_items + ' 件';
+                }
+            },
+            resetFilters() {
+                this.filters = { category: '', condition: '', minPrice: '', maxPrice: '' };
+                window.location.href = '/product/';
+            },
+        },
+        delimiters: ['[[', ']]'],
+    });
+
+    app.mount('#product-list-app');
+})();
+</script>
+{% endblock %}

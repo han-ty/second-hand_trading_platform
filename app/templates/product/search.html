@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{% if keyword %}搜索：{{ keyword }}{% else %}商品搜索{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h4 class="mb-3"><i class="bi bi-search"></i> 搜索商品</h4>
+        <form method="GET" action="{{ url_for('product.search') }}" class="mb-4">
+            <div class="input-group input-group-lg">
+                <input type="text" class="form-control" name="q" value="{{ keyword }}" placeholder="搜索商品标题或描述...">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> 搜索</button>
+            </div>
+        </form>
+
+        {% if keyword %}
+        <div id="search-results-app">
+            <div v-if="loading" class="text-center py-4"><div class="spinner-border"></div></div>
+            <div v-else>
+                <p class="text-muted">找到 ${ totalItems } 件相关商品</p>
+                <div class="product-grid">
+                    <div class="card product-card" v-for="p in products" :key="p.id">
+                        <img :src="p.thumbnail || '/static/img/placeholder.svg'" class="card-img-top">
+                        <div class="card-body p-2">
+                            <h6 class="card-title mb-1 text-truncate">
+                                <a :href="'/product/' + p.id" class="text-decoration-none text-dark">${ p.title }</a>
+                            </h6>
+                            <span class="price">¥${ p.price }</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if keyword %}
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.js"></script>
+<script>
+Vue.createApp({
+    data() { return { products: [], totalItems: 0, loading: true }; },
+    async mounted() {
+        const res = await fetch('/api/products?keyword={{ keyword|urlencode }}&page=1');
+        const data = await res.json();
+        this.products = data.items;
+        this.totalItems = data.total_items;
+        this.loading = false;
+    },
+    delimiters: ['${', '}'],
+}).mount('#search-results-app');
+</script>
+{% endif %}
+{% endblock %}
